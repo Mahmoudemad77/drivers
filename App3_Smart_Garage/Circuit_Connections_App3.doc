@@ -1,0 +1,30 @@
+# Application 3: Smart Garage (Door and Exhaust Fan) - Circuit Connections Guide
+
+## 1. Description:
+An automated garage door opens when a vehicle approaches and closes when it departs.
+An exhaust fan removes combustion exhaust and heat only when the door is closed.
+
+## 2. Pinout & Hardware Wiring:
+- ATmega328P Pin 4 (PD2)  --> Push Button to GND (Internal Pull-Up for AUTO/MANUAL toggle)
+- ATmega328P Pin 5 (PD3)  --> Warning LED with 330 ohm resistor to GND (DHT22 error indicator)
+- ATmega328P Pin 6 (PD4)  --> L298 H-Bridge IN1 (HIGH)
+- ATmega328P Pin 11 (PD5) --> L298 H-Bridge IN2 (LOW)
+- ATmega328P Pin 12 (PD6) --> L298 H-Bridge ENA (Timer0 Fast PWM for Exhaust Fan speed)
+- ATmega328P Pin 15 (PB1) --> Servo Door Signal Pin (Timer1 PWM 50 Hz: 0 deg = Closed, 90 deg = Open)
+- ATmega328P Pin 23 (PC0) --> Ultrasonic TRIG Pin
+- ATmega328P Pin 24 (PC1) --> Ultrasonic ECHO Pin (faces vehicle approach)
+- ATmega328P Pin 25 (PC2) --> DHT22 DATA Pin (garage temperature, with 4.7k ohm pull-up)
+- L298 OUT1 & OUT2       --> DC Exhaust Fan terminals
+- L298 VCC & GND         --> Power and Ground
+
+## 3. Operational Logic:
+- Vehicle Distance Hysteresis:
+  * Distance < 30 cm: Door opens (90 deg).
+  * Distance >= 35 cm: Door closes (0 deg).
+- Exhaust Fan Bands:
+  * Below 30 C: Fan 0%.
+  * 30 to <35 C: Fan 50%.
+  * 35 C and above: Fan 100%.
+  * Hysteresis: Downward transition occurs 0.5 C below boundary (29.5, 34.5 C).
+- Interlock: Fan 0% while door angle is above 0 deg (door open) in both modes.
+- MANUAL Mode: Door 0 deg (closed), Fan 60%.

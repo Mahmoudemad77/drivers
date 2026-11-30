@@ -1,0 +1,32 @@
+# Application 2: Smart Locker (Parcel Locker with Cooling) - Circuit Connections Guide
+
+## 1. Description:
+A parcel locker that locks automatically when an item is placed inside and unlocks when empty.
+Internal cooling fan (via L298 H-Bridge) cools the parcel interior based on temperature.
+
+## 2. Pinout & Hardware Wiring:
+- ATmega328P Pin 4 (PD2)  --> Push Button to GND (Internal Pull-Up enabled for AUTO/MANUAL toggle)
+- ATmega328P Pin 5 (PD3)  --> Warning LED with 330 ohm resistor to GND (turns ON on DHT22 failure)
+- ATmega328P Pin 6 (PD4)  --> L298 H-Bridge IN1 (Direction forward = HIGH)
+- ATmega328P Pin 11 (PD5) --> L298 H-Bridge IN2 (Direction forward = LOW)
+- ATmega328P Pin 12 (PD6) --> L298 H-Bridge ENA (Timer0 Fast PWM for Fan cooling speed)
+- ATmega328P Pin 15 (PB1) --> Servo Lock Bolt Signal Pin (Timer1 PWM 50 Hz: 0 deg = Locked, 90 deg = Unlocked)
+- ATmega328P Pin 23 (PC0) --> Ultrasonic TRIG Pin
+- ATmega328P Pin 24 (PC1) --> Ultrasonic ECHO Pin (sensor faces down from the top panel)
+- ATmega328P Pin 25 (PC2) --> DHT22 DATA Pin (inside the locker, with 4.7k ohm pull-up to 5V)
+- L298 OUT1 & OUT2       --> DC Cooling Fan terminals
+- L298 VCC & GND         --> Power (+12V/+5V) and Ground
+
+## 3. Operational Logic:
+- Presence Detection Hysteresis:
+  * Distance < 12 cm: Item present -> Lock 0 deg (Locked).
+  * Distance >= 15 cm: Item absent -> Lock 90 deg (Unlocked).
+  * Empty locker reads ~30 cm.
+- Cooling Fan Bands:
+  * Below 20 C: Fan 0%.
+  * 20 to <24 C: Fan 40%.
+  * 24 to <28 C: Fan 70%.
+  * 28 C and above: Fan 100%.
+  * Hysteresis: Downward transitions occur 0.5 C below boundary (19.5, 23.5, 27.5 C).
+- Interlock: Fan must be 0% while lock is at 90 deg (unlocked) to protect user's hand.
+- MANUAL Mode: Lock 0 deg, Fan 60%.

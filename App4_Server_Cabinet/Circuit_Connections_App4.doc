@@ -1,0 +1,30 @@
+# Application 4: Smart Server Cabinet (Cooling and Door Safety) - Circuit Connections Guide
+
+## 1. Description:
+A server cabinet cooled by an exhaust fan and variable intake louver.
+An ultrasonic sensor detects cabinet door position and stops the fan when the door is opened for safety.
+
+## 2. Pinout & Hardware Wiring:
+- ATmega328P Pin 4 (PD2)  --> Push Button to GND (Internal Pull-Up for AUTO/MANUAL toggle)
+- ATmega328P Pin 5 (PD3)  --> Warning LED with 330 ohm resistor to GND (DHT22 error indicator)
+- ATmega328P Pin 6 (PD4)  --> L298 H-Bridge IN1 (HIGH)
+- ATmega328P Pin 11 (PD5) --> L298 H-Bridge IN2 (LOW)
+- ATmega328P Pin 12 (PD6) --> L298 H-Bridge ENA (Timer0 Fast PWM for Cabinet Fan speed)
+- ATmega328P Pin 15 (PB1) --> Servo Louver Signal Pin (Timer1 PWM 50 Hz: 0 to 90 deg intake angle)
+- ATmega328P Pin 23 (PC0) --> Ultrasonic TRIG Pin
+- ATmega328P Pin 24 (PC1) --> Ultrasonic ECHO Pin (facing door panel)
+- ATmega328P Pin 25 (PC2) --> DHT22 DATA Pin (inside cabinet, with 4.7k ohm pull-up to 5V)
+- L298 OUT1 & OUT2       --> DC Cabinet Fan terminals
+- L298 VCC & GND         --> Power and Ground
+
+## 3. Operational Logic:
+- Door State Hysteresis:
+  * Distance < 15 cm: Door is CLOSED.
+  * Distance >= 20 cm: Door is OPEN.
+- Cooling & Intake Louver Bands:
+  * Below 26 C: Fan 20%, Louver 30 deg.
+  * 26 to <30 C: Fan 50%, Louver 60 deg.
+  * 30 C and above: Fan 100%, Louver 90 deg.
+  * Hysteresis: Downward transition occurs 0.5 C below boundary (25.5, 29.5 C).
+- Interlock: Door open stops the fan (0%), but intake louver continues following temperature.
+- MANUAL Mode: Fan 60%, Louver 45 deg.

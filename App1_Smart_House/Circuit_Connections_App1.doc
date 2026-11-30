@@ -1,0 +1,28 @@
+# Application 1: Smart House (Room Climate and Window) - Circuit Connections Guide
+
+## 1. Description:
+This system maintains the room temperature using a DC Fan (via L298 H-Bridge) and a motorized window (Servo motor).
+An Ultrasonic sensor mounted at the window detects any approaching person or obstacle to provide a safety interlock.
+
+## 2. Pinout & Hardware Wiring:
+- ATmega328P Pin 4 (PD2)  --> Push Button (connected to GND, internal pull-up enabled for AUTO/MANUAL toggle)
+- ATmega328P Pin 5 (PD3)  --> Warning LED through a 330 ohm resistor to GND (turns ON if DHT22 read fails)
+- ATmega328P Pin 6 (PD4)  --> L298 H-Bridge IN1 (set to HIGH in code for forward direction)
+- ATmega328P Pin 11 (PD5) --> L298 H-Bridge IN2 (set to LOW in code)
+- ATmega328P Pin 12 (PD6) --> L298 H-Bridge ENA (Timer0 Fast PWM ~1 kHz for DC Fan speed)
+- ATmega328P Pin 15 (PB1) --> Servo Motor Signal Pin (Timer1 16-bit PWM 50 Hz for window angle: 0 to 90 degrees)
+- ATmega328P Pin 23 (PC0) --> Ultrasonic TRIG Pin (10 us start pulse)
+- ATmega328P Pin 24 (PC1) --> Ultrasonic ECHO Pin (pulse width measurement for distance)
+- ATmega328P Pin 25 (PC2) --> DHT22 DATA Pin (with 4.7k ohm external pull-up resistor to 5V)
+- L298 OUT1 & OUT2       --> DC Fan Motor terminals
+- L298 VCC & GND         --> Power (+12V/+5V) and Ground
+
+## 3. Operational Logic:
+- AUTO Mode Bands:
+  * Below 28 C: Fan 0%, Window 0 deg.
+  * 28 to <30 C: Fan 30%, Window 30 deg.
+  * 30 to <33 C: Fan 60%, Window 60 deg.
+  * 33 C and above: Fan 90%, Window 90 deg.
+  * Hysteresis: Downward band transitions occur 0.5 C below each boundary (27.5, 29.5, 32.5 C).
+- Safety Interlock: If Ultrasonic clearance < 15 cm, Fan 0% and Window 0 deg immediately in both modes.
+- MANUAL Mode: Fan 60%, Window 45 deg (temperature ignored).
